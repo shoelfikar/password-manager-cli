@@ -1,0 +1,38 @@
+# Binaries
+# passmanager
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary
+*.test
+
+# Output of the go coverage tool
+*.out
+
+# Dependency directories
+vendor/
+
+# Go workspace file
+go.work
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Application data (vault files)
+*.enc
+config.json
+FEATURE_PASSWORD_MASKING.md
+PROJECT_SUMMARY.md
+QUICKSTART.md
+test_fix.sh
