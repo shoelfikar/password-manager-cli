@@ -1,29 +1,29 @@
 # Password Manager CLI
 
-Aplikasi Password Manager berbasis CLI yang dibangun dengan Go, dengan fitur enkripsi AES-256 untuk keamanan credential.
+A CLI-based Password Manager application built with Go, featuring AES-256 encryption for credential security.
 
-## Fitur
+## Features
 
-1. **Tambah Credential Baru** - Menambahkan credential baru dengan username dan password
-2. **List Credential** - Menampilkan daftar semua credential yang tersimpan
-3. **Hint Password** - Menampilkan hint untuk password credential
-4. **View Password** - Melihat password credential dengan master password
-5. **Enkripsi/Dekripsi** - Password dienkripsi dengan AES-256-GCM
-6. **File Storage** - Credential disimpan dalam file terenkripsi
-7. **Pencarian & Copy** - Mencari credential dan copy password ke clipboard
+1. **Add New Credential** - Add new credentials with username and password
+2. **List Credentials** - Display a list of all stored credentials
+3. **Password Hint** - Show hint for credential password
+4. **View Password** - View credential password with master password
+5. **Encryption/Decryption** - Passwords encrypted with AES-256-GCM
+6. **File Storage** - Credentials stored in encrypted file
+7. **Search & Copy** - Search credentials and copy password to clipboard
 
-## Struktur Project
+## Project Structure
 
 ```
 password-manager/
 ├── cmd/
 │   └── passmanager/
-│       └── main.go              # Entry point aplikasi
+│       └── main.go              # Application entry point
 ├── internal/
 │   ├── models/
-│   │   └── credential.go        # Model data credential
+│   │   └── credential.go        # Credential data model
 │   ├── crypto/
-│   │   └── encryption.go        # Service enkripsi/dekripsi
+│   │   └── encryption.go        # Encryption/decryption service
 │   ├── storage/
 │   │   └── storage.go           # File operations & persistence
 │   └── cli/
@@ -35,21 +35,21 @@ password-manager/
 │       └── delete.go            # Command: delete credential
 ├── pkg/
 │   └── utils/
-│       └── clipboard.go         # Utility untuk clipboard
+│       └── clipboard.go         # Clipboard utility
 ├── go.mod
 ├── go.sum
 └── README.md
 ```
 
-## Teknologi
+## Technologies
 
 - **Go 1.21+**
 - **cobra** - CLI framework
-- **crypto/aes** - Enkripsi AES
+- **crypto/aes** - AES encryption
 - **atotto/clipboard** - Copy to clipboard
 - **golang.org/x/term** - Password input
 
-## Instalasi
+## Installation
 
 ```bash
 # Clone repository
@@ -66,27 +66,27 @@ go build -o passmanager cmd/passmanager/main.go
 go install cmd/passmanager/main.go
 ```
 
-## Setup Awal
+## Initial Setup
 
-Saat pertama kali dijalankan, aplikasi akan meminta Anda membuat master password:
+When run for the first time, the application will prompt you to create a master password:
 
 ```bash
 ./passmanager init
 ```
 
-Master password ini akan digunakan untuk mengenkripsi semua credential Anda.
+This master password will be used to encrypt all your credentials.
 
-## Penggunaan
+## Usage
 
-### Tambah Credential Baru
+### Add New Credential
 
 ```bash
 ./passmanager add
-# atau dengan flags
+# or with flags
 ./passmanager add --name "Gmail" --username "user@gmail.com" --password "secret123" --hint "my email password"
 ```
 
-### List Semua Credential
+### List All Credentials
 
 ```bash
 ./passmanager list
@@ -103,28 +103,28 @@ ID  | Name          | Username           | Hint
 ### View Password
 
 ```bash
-# View dengan password tersembunyi (default)
+# View with hidden password (default)
 ./passmanager view Gmail
 
-# View dengan password ditampilkan
+# View with password shown
 ./passmanager view Gmail --show-password
-# atau
+# or
 ./passmanager view Gmail -s
 ```
 
-Secara default, password akan ditampilkan sebagai asterisk (*) untuk keamanan. Gunakan flag `--show-password` atau `-s` untuk menampilkan password dalam plaintext.
+By default, the password will be displayed as asterisks (*) for security. Use the `--show-password` or `-s` flag to display the password in plaintext.
 
-**Password tetap dapat di-copy ke clipboard walau tersembunyi.**
+**Password can still be copied to clipboard even when hidden.**
 
 ### Search Credential
 
 ```bash
-# Search dengan password tersembunyi (default)
+# Search with hidden password (default)
 ./passmanager search gmail
 
-# Search dengan password ditampilkan
+# Search with password shown
 ./passmanager search gmail --show-password
-# atau
+# or
 ./passmanager search gmail -s
 ```
 
@@ -134,32 +134,32 @@ Secara default, password akan ditampilkan sebagai asterisk (*) untuk keamanan. G
 ./passmanager delete <name>
 ```
 
-## Keamanan
+## Security
 
-### Enkripsi
-- Master password menggunakan PBKDF2 untuk key derivation (100,000 iterations)
-- Credential dienkripsi dengan AES-256-GCM
-- Nonce unik untuk setiap credential
-- Master password tidak disimpan, hanya hash-nya
-- File storage terenkripsi
+### Encryption
+- Master password uses PBKDF2 for key derivation (100,000 iterations)
+- Credentials encrypted with AES-256-GCM
+- Unique nonce for each credential
+- Master password not stored, only its hash
+- Encrypted file storage
 
 ### Privacy Features
-- **Password Masking**: Password ditampilkan sebagai asterisk (*) secara default
-- **Clipboard Copy**: Password tetap dapat di-copy walau tersembunyi
-- **Show Password Flag**: Gunakan `--show-password` atau `-s` untuk menampilkan password
+- **Password Masking**: Password displayed as asterisks (*) by default
+- **Clipboard Copy**: Password can still be copied even when hidden
+- **Show Password Flag**: Use `--show-password` or `-s` to display password
 
 ### Security Tips
-1. ✅ Gunakan master password yang kuat (minimal 12 karakter)
-2. ✅ Jangan gunakan `--show-password` di tempat umum atau saat screen sharing
-3. ✅ Clear clipboard setelah paste password
-4. ✅ Backup vault file secara berkala
-5. ✅ Jangan share master password dengan siapapun
+1. ✅ Use a strong master password (minimum 12 characters)
+2. ✅ Don't use `--show-password` in public places or during screen sharing
+3. ✅ Clear clipboard after pasting password
+4. ✅ Backup vault file regularly
+5. ✅ Don't share master password with anyone
 
 ## File Storage
 
-Credential disimpan di: `~/.passmanager/vault.enc`
+Credentials are stored at: `~/.passmanager/vault.enc`
 
-**PENTING**: Backup file ini secara berkala dan JANGAN LUPA master password Anda!
+**IMPORTANT**: Backup this file regularly and DON'T FORGET your master password!
 
 ## Development
 
@@ -176,7 +176,7 @@ go build -o passmanager cmd/passmanager/main.go
 
 ## Testing
 
-Unit tests tersedia di direktori `test/`:
+Unit tests are available in the `test/` directory:
 
 ```bash
 # Run all tests
@@ -190,30 +190,30 @@ go test ./test/ -cover
 
 ### v1.0.1 - Decryption Error Fix (2024-01-15)
 
-**Problem:** Error saat decrypt vault karena salt mismatch.
+**Problem:** Error during vault decryption due to salt mismatch.
 
-**Solution:** Vault salt sekarang disimpan di config file (`~/.passmanager/config.json`).
+**Solution:** Vault salt is now stored in config file (`~/.passmanager/config.json`).
 
 **Impact:**
-- ✅ Decryption sekarang berfungsi dengan benar
-- ⚠️  Vault lama sebelum fix tidak bisa di-decrypt (perlu re-initialize)
+- ✅ Decryption now works correctly
+- ⚠️  Old vault files before fix cannot be decrypted (need to re-initialize)
 
-Detail lengkap: Lihat [BUGFIX.md](BUGFIX.md)
+Full details: See [BUGFIX.md](BUGFIX.md)
 
 ## Troubleshooting
 
 ### Error: "decryption failed"
 
-Jika Anda mengalami decryption error:
+If you experience a decryption error:
 
-1. **Pastikan menggunakan versi terbaru** (v1.0.1+)
-2. **Check config file** memiliki `vault_salt`:
+1. **Make sure you're using the latest version** (v1.0.1+)
+2. **Check config file** has `vault_salt`:
    ```bash
    cat ~/.passmanager/config.json | grep vault_salt
    ```
-3. **Jika tidak ada vault_salt**, lakukan re-initialize:
+3. **If vault_salt is missing**, perform re-initialization:
    ```bash
-   # Backup dulu!
+   # Backup first!
    cp -r ~/.passmanager ~/passmanager-backup
 
    # Re-initialize
