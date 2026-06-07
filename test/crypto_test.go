@@ -3,8 +3,8 @@ package test
 import (
 	"testing"
 
-	"github.com/yourusername/password-manager/internal/crypto"
-	"github.com/yourusername/password-manager/internal/models"
+	"github.com/shoelfikar/password-manager/internal/crypto"
+	"github.com/shoelfikar/password-manager/internal/models"
 )
 
 func TestEncryptDecryptVault(t *testing.T) {

@@ -4,9 +4,11 @@ import (
 	"encoding/base64"
 	"fmt"
 
+	"github.com/shoelfikar/password-manager/internal/crypto"
+	"github.com/shoelfikar/password-manager/internal/models"
+	"github.com/shoelfikar/password-manager/internal/ui"
+	"github.com/shoelfikar/password-manager/pkg/utils"
 	"github.com/spf13/cobra"
-	"github.com/yourusername/password-manager/internal/crypto"
-	"github.com/yourusername/password-manager/pkg/utils"
 )
 
 var (
@@ -26,16 +28,49 @@ func maskPassword(password string) string {
 	return masked
 }
 
+// printCredentialDetail renders a credential inside a styled box. Shared by
+// the view and search commands.
+func printCredentialDetail(cred *models.Credential, password string, showPlain bool) {
+	displayPassword := password
+	if !showPlain {
+		displayPassword = maskPassword(password) + "  " + ui.Hint("(use --show-password flag to reveal)")
+	}
+
+	fields := [][2]string{
+		{"Name", cred.Name},
+		{"Username", cred.Username},
+		{"Password", displayPassword},
+	}
+	if cred.Hint != "" {
+		fields = append(fields, [2]string{"Hint", cred.Hint})
+	}
+	if cred.URL != "" {
+		fields = append(fields, [2]string{"URL", cred.URL})
+	}
+	if cred.Notes != "" {
+		fields = append(fields, [2]string{"Notes", cred.Notes})
+	}
+	fields = append(fields,
+		[2]string{"Created", cred.CreatedAt.Format("2006-01-02 15:04:05")},
+		[2]string{"Updated", cred.UpdatedAt.Format("2006-01-02 15:04:05")},
+	)
+
+	fmt.Println(ui.CredentialDetail(fields))
+}
+
 var viewCmd = &cobra.Command{
 	Use:   "view [credential-name]",
 	Short: "View a credential's password",
-	Long:  `View a credential's password. You will be prompted for the master password. Use --show-password flag to reveal the password.`,
-	Args:  cobra.ExactArgs(1),
-	RunE: func(cmd *cobra.Command, args []string) error {
-		if !store.VaultExists() {
-			return fmt.Errorf("vault not found. Please run 'passmanager init' first")
-		}
+	Long: `View the full details of a single credential, including its password.
 
+Requires one argument: the exact credential name (the "Name" column shown by
+'passmanager list'). You will be prompted for the master password. Add the
+--show-password flag to reveal the password in plain text.`,
+	Example: `  passmanager view Gmail
+  passmanager view GitHub --show-password`,
+	Args:        cobra.ExactArgs(1),
+	Annotations: map[string]string{"requiresVault": "true"},
+	RunE: func(cmd *cobra.Command, args []string) error {
 		credentialName := args[0]
 
 		// Verify master password
@@ -84,33 +119,9 @@ var viewCmd = &cobra.Command{
 			return fmt.Errorf("failed to decrypt password: %w", err)
 		}
 
-		// Mask password if not showing
-		displayPassword := password
-		if !showPassword {
-			displayPassword = maskPassword(password)
-		}
-
 		// Display credential details
 		fmt.Println()
-		fmt.Println("═══════════════════════════════════════════════════")
-		fmt.Printf("Name:     %s\n", cred.Name)
-		fmt.Printf("Username: %s\n", cred.Username)
-		fmt.Printf("Password: %s\n", displayPassword)
-		if !showPassword {
-			fmt.Println("          (use --show-password flag to reveal)")
-		}
-		if cred.Hint != "" {
-			fmt.Printf("Hint:     %s\n", cred.Hint)
-		}
-		if cred.URL != "" {
-			fmt.Printf("URL:      %s\n", cred.URL)
-		}
-		if cred.Notes != "" {
-			fmt.Printf("Notes:    %s\n", cred.Notes)
-		}
-		fmt.Printf("Created:  %s\n", cred.CreatedAt.Format("2006-01-02 15:04:05"))
-		fmt.Printf("Updated:  %s\n", cred.UpdatedAt.Format("2006-01-02 15:04:05"))
-		fmt.Println("═══════════════════════════════════════════════════")
+		printCredentialDetail(cred, password, showPassword)
 
 		// Ask if user wants to copy to clipboard
 		fmt.Println()
@@ -123,7 +134,7 @@ var viewCmd = &cobra.Command{
 			if err := utils.CopyPasswordToClipboard(password); err != nil {
 				return fmt.Errorf("failed to copy to clipboard: %w", err)
 			}
-			fmt.Println("✓ Password copied to clipboard!")
+			ui.Success("Password copied to clipboard!")
 		}
 
 		return nil

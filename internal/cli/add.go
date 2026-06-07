@@ -4,10 +4,11 @@ import (
 	"encoding/base64"
 	"fmt"
 
+	"github.com/shoelfikar/password-manager/internal/crypto"
+	"github.com/shoelfikar/password-manager/internal/models"
+	"github.com/shoelfikar/password-manager/internal/ui"
+	"github.com/shoelfikar/password-manager/pkg/utils"
 	"github.com/spf13/cobra"
-	"github.com/yourusername/password-manager/internal/crypto"
-	"github.com/yourusername/password-manager/internal/models"
-	"github.com/yourusername/password-manager/pkg/utils"
 )
 
 var (
@@ -20,14 +21,11 @@ var (
 )
 
 var addCmd = &cobra.Command{
-	Use:   "add",
-	Short: "Add a new credential",
-	Long:  `Add a new credential to the vault with encrypted password.`,
+	Use:         "add",
+	Short:       "Add a new credential",
+	Long:        `Add a new credential to the vault with encrypted password.`,
+	Annotations: map[string]string{"requiresVault": "true"},
 	RunE: func(cmd *cobra.Command, args []string) error {
-		if !store.VaultExists() {
-			return fmt.Errorf("vault not found. Please run 'passmanager init' first")
-		}
-
 		var err error
 
 		// Interactive mode if flags not provided
@@ -132,7 +130,7 @@ var addCmd = &cobra.Command{
 		}
 
 		fmt.Println()
-		fmt.Printf("✓ Credential '%s' added successfully!\n", addName)
+		ui.Success("Credential '%s' added successfully!", addName)
 
 		return nil
 	},

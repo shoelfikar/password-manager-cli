@@ -7,11 +7,13 @@ import (
 	"strings"
 
 	"golang.org/x/term"
+
+	"github.com/shoelfikar/password-manager/internal/ui"
 )
 
 // ReadPassword reads a password from stdin without echoing
 func ReadPassword(prompt string) (string, error) {
-	fmt.Print(prompt)
+	fmt.Print(ui.PromptLabel(prompt))
 	bytePassword, err := term.ReadPassword(int(os.Stdin.Fd()))
 	fmt.Println() // New line after password input
 	if err != nil {
@@ -41,7 +43,7 @@ func ReadPasswordWithConfirm(prompt string) (string, error) {
 
 // ReadInput reads a line of input from stdin
 func ReadInput(prompt string) (string, error) {
-	fmt.Print(prompt)
+	fmt.Print(ui.PromptLabel(prompt))
 	reader := bufio.NewReader(os.Stdin)
 	input, err := reader.ReadString('\n')
 	if err != nil {

@@ -4,14 +4,19 @@ BINARY_NAME=passmanager
 MAIN_PATH=cmd/passmanager/main.go
 BUILD_DIR=build
 
-.PHONY: all build run clean install test help
+# Build metadata injected into the binary (mirrors GoReleaser ldflags).
+VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
+SHA     ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo none)
+LDFLAGS := -s -w -X main.buildVersion=$(VERSION) -X main.buildSHA=$(SHA)
+
+.PHONY: all build run clean install test release-snapshot help
 
 all: build
 
 ## build: Build the application
 build:
-	@echo "Building..."
-	@go build -o $(BINARY_NAME) $(MAIN_PATH)
+	@echo "Building $(VERSION)..."
+	@go build -trimpath -ldflags "$(LDFLAGS)" -o $(BINARY_NAME) $(MAIN_PATH)
 	@echo "Build complete: $(BINARY_NAME)"
 
 ## run: Run the application
@@ -35,6 +40,11 @@ install:
 test:
 	@echo "Running tests..."
 	@go test -v ./...
+
+## release-snapshot: Build a local release with GoReleaser (no publish, output in dist/)
+release-snapshot:
+	@echo "Building snapshot release..."
+	@goreleaser release --snapshot --clean
 
 ## deps: Download dependencies
 deps:

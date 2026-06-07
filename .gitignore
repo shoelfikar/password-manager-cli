@@ -12,6 +12,9 @@
 # Output of the go coverage tool
 *.out
 
+# GoReleaser build output
+dist/
+
 # Dependency directories
 vendor/
 
@@ -31,6 +34,9 @@ Thumbs.db
 
 # Application data (vault files)
 *.enc
+*.md
+!README.md
+!CHANGELOG.md
 config.json
 FEATURE_PASSWORD_MASKING.md
 PROJECT_SUMMARY.md
@@ -39,3 +45,4 @@ BUGFIX.md
 BLUEPRINT.md
 ARCHITECTURE.md
 test_fix.sh
+passmanager

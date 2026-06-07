@@ -4,9 +4,10 @@ import (
 	"encoding/base64"
 	"fmt"
 
+	"github.com/shoelfikar/password-manager/internal/crypto"
+	"github.com/shoelfikar/password-manager/internal/ui"
+	"github.com/shoelfikar/password-manager/pkg/utils"
 	"github.com/spf13/cobra"
-	"github.com/yourusername/password-manager/internal/crypto"
-	"github.com/yourusername/password-manager/pkg/utils"
 )
 
 var (
@@ -18,15 +19,12 @@ var (
 )
 
 var updateCmd = &cobra.Command{
-	Use:   "update [credential-name]",
-	Short: "Update a credential",
-	Long:  `Update an existing credential's details.`,
-	Args:  cobra.ExactArgs(1),
+	Use:         "update [credential-name]",
+	Short:       "Update a credential",
+	Long:        `Update an existing credential's details.`,
+	Args:        cobra.ExactArgs(1),
+	Annotations: map[string]string{"requiresVault": "true"},
 	RunE: func(cmd *cobra.Command, args []string) error {
-		if !store.VaultExists() {
-			return fmt.Errorf("vault not found. Please run 'passmanager init' first")
-		}
-
 		credentialName := args[0]
 
 		// Verify master password
@@ -64,8 +62,9 @@ var updateCmd = &cobra.Command{
 			return fmt.Errorf("credential '%s' not found", credentialName)
 		}
 
-		fmt.Printf("\nUpdating credential: %s\n", credentialName)
-		fmt.Println("Press Enter to keep current value, or type new value:")
+		fmt.Println()
+		ui.Title(fmt.Sprintf(" Updating credential: %s ", credentialName))
+		ui.Subtle("Press Enter to keep current value, or type new value:")
 		fmt.Println()
 
 		// Update username if provided or prompt
@@ -135,7 +134,8 @@ var updateCmd = &cobra.Command{
 			return err
 		}
 
-		fmt.Printf("\n✓ Credential '%s' updated successfully!\n", credentialName)
+		fmt.Println()
+		ui.Success("Credential '%s' updated successfully!", credentialName)
 
 		return nil
 	},

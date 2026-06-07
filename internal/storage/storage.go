@@ -6,25 +6,27 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/yourusername/password-manager/internal/crypto"
-	"github.com/yourusername/password-manager/internal/models"
+	"github.com/shoelfikar/password-manager/internal/crypto"
+	"github.com/shoelfikar/password-manager/internal/models"
 )
 
 const (
-	DefaultVaultFile = "vault.enc"
+	DefaultVaultFile  = "vault.enc"
 	DefaultConfigFile = "config.json"
-	DefaultDirName = ".passmanager"
+	DefaultIndexFile  = "index.json"
+	DefaultDirName    = ".passmanager"
 )
 
 var (
 	ErrVaultNotFound = errors.New("vault not found, please run 'init' first")
-	ErrVaultExists = errors.New("vault already exists")
+	ErrVaultExists   = errors.New("vault already exists")
 )
 
 // Storage handles file operations for the vault
 type Storage struct {
 	vaultPath  string
 	configPath string
+	indexPath  string
 	dirPath    string
 }
 
@@ -38,10 +40,12 @@ func NewStorage() (*Storage, error) {
 	dirPath := filepath.Join(homeDir, DefaultDirName)
 	vaultPath := filepath.Join(dirPath, DefaultVaultFile)
 	configPath := filepath.Join(dirPath, DefaultConfigFile)
+	indexPath := filepath.Join(dirPath, DefaultIndexFile)
 
 	return &Storage{
 		vaultPath:  vaultPath,
 		configPath: configPath,
+		indexPath:  indexPath,
 		dirPath:    dirPath,
 	}, nil
 }
@@ -146,7 +150,8 @@ func (s *Storage) LoadVault(cryptoService *crypto.Service) (*models.Vault, error
 	return &vault, nil
 }
 
-// SaveVault encrypts and saves the vault
+// SaveVault encrypts and saves the vault, then refreshes the plaintext index so
+// `list` stays in sync without needing the master password.
 func (s *Storage) SaveVault(vault *models.Vault, cryptoService *crypto.Service) error {
 	// Encrypt vault
 	encryptedData, err := cryptoService.EncryptJSON(vault)
@@ -155,7 +160,42 @@ func (s *Storage) SaveVault(vault *models.Vault, cryptoService *crypto.Service) 
 	}
 
 	// Write to file
-	return os.WriteFile(s.vaultPath, encryptedData, 0600)
+	if err := os.WriteFile(s.vaultPath, encryptedData, 0600); err != nil {
+		return err
+	}
+
+	// Keep the non-secret index in lockstep with the vault.
+	return s.SaveIndex(vault)
+}
+
+// IndexExists reports whether the plaintext index file is present.
+func (s *Storage) IndexExists() bool {
+	_, err := os.Stat(s.indexPath)
+	return err == nil
+}
+
+// SaveIndex writes the non-secret credential index (name/username/url only) as
+// plaintext JSON so `list` can read it without the master password.
+func (s *Storage) SaveIndex(vault *models.Vault) error {
+	data, err := json.MarshalIndent(vault.BuildIndex(), "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(s.indexPath, data, 0600)
+}
+
+// LoadIndex reads the plaintext credential index.
+func (s *Storage) LoadIndex() ([]models.IndexEntry, error) {
+	data, err := os.ReadFile(s.indexPath)
+	if err != nil {
+		return nil, err
+	}
+
+	var entries []models.IndexEntry
+	if err := json.Unmarshal(data, &entries); err != nil {
+		return nil, err
+	}
+	return entries, nil
 }
 
 // VerifyMasterPassword verifies the master password

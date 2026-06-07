@@ -3,21 +3,19 @@ package cli
 import (
 	"fmt"
 
+	"github.com/shoelfikar/password-manager/internal/crypto"
+	"github.com/shoelfikar/password-manager/internal/ui"
+	"github.com/shoelfikar/password-manager/pkg/utils"
 	"github.com/spf13/cobra"
-	"github.com/yourusername/password-manager/internal/crypto"
-	"github.com/yourusername/password-manager/pkg/utils"
 )
 
 var deleteCmd = &cobra.Command{
-	Use:   "delete [credential-name]",
-	Short: "Delete a credential",
-	Long:  `Delete a credential from the vault.`,
-	Args:  cobra.ExactArgs(1),
+	Use:         "delete [credential-name]",
+	Short:       "Delete a credential",
+	Long:        `Delete a credential from the vault.`,
+	Args:        cobra.ExactArgs(1),
+	Annotations: map[string]string{"requiresVault": "true"},
 	RunE: func(cmd *cobra.Command, args []string) error {
-		if !store.VaultExists() {
-			return fmt.Errorf("vault not found. Please run 'passmanager init' first")
-		}
-
 		credentialName := args[0]
 
 		// Verify master password
@@ -61,7 +59,7 @@ var deleteCmd = &cobra.Command{
 		}
 
 		if !confirmed {
-			fmt.Println("Deletion cancelled.")
+			ui.Info("Deletion cancelled.")
 			return nil
 		}
 
@@ -75,7 +73,8 @@ var deleteCmd = &cobra.Command{
 			return err
 		}
 
-		fmt.Printf("\n✓ Credential '%s' deleted successfully!\n", credentialName)
+		fmt.Println()
+		ui.Success("Credential '%s' deleted successfully!", credentialName)
 
 		return nil
 	},

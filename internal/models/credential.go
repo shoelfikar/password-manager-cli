@@ -5,31 +5,59 @@ import "time"
 // Credential represents a single password entry
 type Credential struct {
 	ID        string    `json:"id"`
-	Name      string    `json:"name"`      // e.g., "Gmail", "GitHub"
-	Username  string    `json:"username"`  // username or email
-	Password  string    `json:"password"`  // will be encrypted
-	Hint      string    `json:"hint"`      // password hint
-	URL       string    `json:"url"`       // optional website URL
-	Notes     string    `json:"notes"`     // additional notes
+	Name      string    `json:"name"`     // e.g., "Gmail", "GitHub"
+	Username  string    `json:"username"` // username or email
+	Password  string    `json:"password"` // will be encrypted
+	Hint      string    `json:"hint"`     // password hint
+	URL       string    `json:"url"`      // optional website URL
+	Notes     string    `json:"notes"`    // additional notes
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
 // Vault represents the encrypted storage container
 type Vault struct {
-	Version     string       `json:"version"`      // vault format version
-	Salt        []byte       `json:"salt"`         // salt for key derivation
-	Credentials []Credential `json:"credentials"`  // list of credentials
+	Version     string       `json:"version"`     // vault format version
+	Salt        []byte       `json:"salt"`        // salt for key derivation
+	Credentials []Credential `json:"credentials"` // list of credentials
 	CreatedAt   time.Time    `json:"created_at"`
 	UpdatedAt   time.Time    `json:"updated_at"`
 }
 
+// IndexEntry is the non-secret subset of a Credential, stored UNENCRYPTED in
+// index.json so `list` can run without the master password. It deliberately
+// omits Password, Hint, and Notes — only name, username, and URL are exposed.
+type IndexEntry struct {
+	ID        string    `json:"id"`
+	Name      string    `json:"name"`
+	Username  string    `json:"username"`
+	URL       string    `json:"url"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// BuildIndex projects a vault's credentials into the non-secret index entries.
+func (v *Vault) BuildIndex() []IndexEntry {
+	entries := make([]IndexEntry, 0, len(v.Credentials))
+	for _, c := range v.Credentials {
+		entries = append(entries, IndexEntry{
+			ID:        c.ID,
+			Name:      c.Name,
+			Username:  c.Username,
+			URL:       c.URL,
+			CreatedAt: c.CreatedAt,
+			UpdatedAt: c.UpdatedAt,
+		})
+	}
+	return entries
+}
+
 // MasterPassword configuration
 type MasterPasswordConfig struct {
-	Hash       []byte `json:"hash"`        // PBKDF2 hash of master password
-	Salt       []byte `json:"salt"`        // salt for master password
-	VaultSalt  []byte `json:"vault_salt"`  // salt for vault encryption
-	Iterations int    `json:"iterations"`  // PBKDF2 iterations
+	Hash       []byte `json:"hash"`       // PBKDF2 hash of master password
+	Salt       []byte `json:"salt"`       // salt for master password
+	VaultSalt  []byte `json:"vault_salt"` // salt for vault encryption
+	Iterations int    `json:"iterations"` // PBKDF2 iterations
 }
 
 // NewCredential creates a new credential with generated ID

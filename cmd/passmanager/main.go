@@ -1,9 +1,16 @@
 package main
 
 import (
-	"github.com/yourusername/password-manager/internal/cli"
+	"github.com/shoelfikar/password-manager/internal/cli"
+)
+
+// Build metadata, injected at release time via GoReleaser ldflags
+// (-X main.buildVersion / -X main.buildSHA). Defaults apply to local `go build`.
+var (
+	buildVersion = "dev"
+	buildSHA     = "none"
 )
 
 func main() {
-	cli.Execute()
+	cli.Execute(buildVersion, buildSHA)
 }

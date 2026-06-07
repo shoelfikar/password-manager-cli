@@ -51,19 +51,38 @@ password-manager/
 
 ## Installation
 
+### One-liner (Linux/macOS)
+
+Downloads the latest release for your OS/arch, verifies the SHA-256 checksum, and installs the binary to `/usr/local/bin`:
+
 ```bash
-# Clone repository
-git clone <repo-url>
+curl -fsSL https://raw.githubusercontent.com/shoelfikar/password-manager/main/scripts/passmanager.sh | sudo bash
+
+# Pin a specific version:
+curl -fsSL https://raw.githubusercontent.com/shoelfikar/password-manager/main/scripts/passmanager.sh | sudo VERSION=v1.0.2 bash
+
+# Install without sudo (user-local bin on your PATH):
+curl -fsSL https://raw.githubusercontent.com/shoelfikar/password-manager/main/scripts/passmanager.sh | BIN_DIR="$HOME/.local/bin" bash
+```
+
+### go install
+
+```bash
+go install github.com/shoelfikar/password-manager/cmd/passmanager@latest
+```
+
+### Windows
+
+Download the `.zip` for your architecture from the [releases page](https://github.com/shoelfikar/password-manager/releases), extract `passmanager.exe`, and add it to your `PATH`.
+
+### From source
+
+```bash
+git clone https://github.com/shoelfikar/password-manager
 cd password-manager
-
-# Install dependencies
-go mod download
-
-# Build
-go build -o passmanager cmd/passmanager/main.go
-
-# Install globally (optional)
-go install cmd/passmanager/main.go
+make build          # -> ./passmanager
+# or install globally:
+go install ./cmd/passmanager
 ```
 
 ## Initial Setup
@@ -157,9 +176,20 @@ By default, the password will be displayed as asterisks (*) for security. Use th
 
 ## File Storage
 
-Credentials are stored at: `~/.passmanager/vault.enc`
+The vault location is resolved cross-platform via `os.UserHomeDir()`, so it lives in the home directory regardless of where the binary is installed:
 
-**IMPORTANT**: Backup this file regularly and DON'T FORGET your master password!
+| OS | Directory |
+|----|-----------|
+| macOS / Linux | `~/.passmanager/` |
+| Windows | `%USERPROFILE%\.passmanager\` (e.g. `C:\Users\you\.passmanager\`) |
+
+Files inside (all `0600`, directory `0700` on Unix):
+
+- `vault.enc` — AES-256-GCM ciphertext of your credentials
+- `config.json` — salts + PBKDF2 hash of the master password (never the password itself)
+- `index.json` — plaintext list of names/usernames only (no passwords), for fast `list`
+
+**IMPORTANT**: Backup `~/.passmanager/` regularly and DON'T FORGET your master password!
 
 ## Development
 

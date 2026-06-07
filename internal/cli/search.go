@@ -3,11 +3,11 @@ package cli
 import (
 	"encoding/base64"
 	"fmt"
-	"strings"
 
+	"github.com/shoelfikar/password-manager/internal/crypto"
+	"github.com/shoelfikar/password-manager/internal/ui"
+	"github.com/shoelfikar/password-manager/pkg/utils"
 	"github.com/spf13/cobra"
-	"github.com/yourusername/password-manager/internal/crypto"
-	"github.com/yourusername/password-manager/pkg/utils"
 )
 
 var (
@@ -15,15 +15,12 @@ var (
 )
 
 var searchCmd = &cobra.Command{
-	Use:   "search [query]",
-	Short: "Search for credentials",
-	Long:  `Search for credentials by name, username, or URL.`,
-	Args:  cobra.ExactArgs(1),
+	Use:         "search [query]",
+	Short:       "Search for credentials",
+	Long:        `Search for credentials by name, username, or URL.`,
+	Args:        cobra.ExactArgs(1),
+	Annotations: map[string]string{"requiresVault": "true"},
 	RunE: func(cmd *cobra.Command, args []string) error {
-		if !store.VaultExists() {
-			return fmt.Errorf("vault not found. Please run 'passmanager init' first")
-		}
-
 		query := args[0]
 
 		// Verify master password
@@ -59,27 +56,24 @@ var searchCmd = &cobra.Command{
 		results := vault.Search(query)
 
 		if len(results) == 0 {
-			fmt.Printf("\nNo credentials found matching '%s'\n", query)
+			fmt.Println()
+			ui.Info("No credentials found matching '%s'", query)
 			return nil
 		}
 
 		// Print header
 		fmt.Println()
-		fmt.Printf("Found %d credential(s) matching '%s':\n", len(results), query)
-		fmt.Println(strings.Repeat("=", 80))
-		fmt.Printf("%-3s | %-20s | %-25s | %-20s\n", "No", "Name", "Username", "Hint")
-		fmt.Println(strings.Repeat("=", 80))
-
-		// Print results
+		ui.Success("Found %d credential(s) matching '%s':", len(results), query)
+		rows := make([][]string, 0, len(results))
 		for i, cred := range results {
-			name := truncate(cred.Name, 20)
-			username := truncate(cred.Username, 25)
-			hint := truncate(cred.Hint, 20)
-
-			fmt.Printf("%-3d | %-20s | %-25s | %-20s\n", i+1, name, username, hint)
+			rows = append(rows, []string{
+				fmt.Sprintf("%d", i+1),
+				ui.Truncate(cred.Name, 20),
+				ui.Truncate(cred.Username, 25),
+				ui.Truncate(cred.Hint, 20),
+			})
 		}
-
-		fmt.Println(strings.Repeat("=", 80))
+		fmt.Println(ui.CredentialsTable([]string{"No", "Name", "Username", "Hint"}, rows))
 
 		// Ask if user wants to view a specific credential
 		fmt.Println()
@@ -120,31 +114,9 @@ var searchCmd = &cobra.Command{
 			return fmt.Errorf("failed to decrypt password: %w", err)
 		}
 
-		// Mask password if not showing
-		displayPassword := password
-		if !searchShowPassword {
-			displayPassword = maskPassword(password)
-		}
-
 		// Display credential details
 		fmt.Println()
-		fmt.Println("═══════════════════════════════════════════════════")
-		fmt.Printf("Name:     %s\n", selectedCred.Name)
-		fmt.Printf("Username: %s\n", selectedCred.Username)
-		fmt.Printf("Password: %s\n", displayPassword)
-		if !searchShowPassword {
-			fmt.Println("          (use --show-password flag to reveal)")
-		}
-		if selectedCred.Hint != "" {
-			fmt.Printf("Hint:     %s\n", selectedCred.Hint)
-		}
-		if selectedCred.URL != "" {
-			fmt.Printf("URL:      %s\n", selectedCred.URL)
-		}
-		if selectedCred.Notes != "" {
-			fmt.Printf("Notes:    %s\n", selectedCred.Notes)
-		}
-		fmt.Println("═══════════════════════════════════════════════════")
+		printCredentialDetail(&selectedCred, password, searchShowPassword)
 
 		// Ask if user wants to copy to clipboard
 		fmt.Println()
@@ -157,7 +129,7 @@ var searchCmd = &cobra.Command{
 			if err := utils.CopyPasswordToClipboard(password); err != nil {
 				return fmt.Errorf("failed to copy to clipboard: %w", err)
 			}
-			fmt.Println("✓ Password copied to clipboard!")
+			ui.Success("Password copied to clipboard!")
 		}
 
 		return nil

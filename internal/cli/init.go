@@ -3,8 +3,9 @@ package cli
 import (
 	"fmt"
 
+	"github.com/shoelfikar/password-manager/internal/ui"
+	"github.com/shoelfikar/password-manager/pkg/utils"
 	"github.com/spf13/cobra"
-	"github.com/yourusername/password-manager/pkg/utils"
 )
 
 var initCmd = &cobra.Command{
@@ -17,10 +18,10 @@ var initCmd = &cobra.Command{
 			return fmt.Errorf("vault already exists at %s", store.GetVaultPath())
 		}
 
-		fmt.Println("Welcome to Password Manager!")
-		fmt.Println("Please create a master password to encrypt your credentials.")
+		ui.Title(" Welcome to Password Manager ")
 		fmt.Println()
-		fmt.Println("IMPORTANT: Remember this password! It cannot be recovered if lost.")
+		ui.Info("Please create a master password to encrypt your credentials.")
+		ui.Warn("IMPORTANT: Remember this password! It cannot be recovered if lost.")
 		fmt.Println()
 
 		// Read master password
@@ -39,10 +40,10 @@ var initCmd = &cobra.Command{
 		}
 
 		fmt.Println()
-		fmt.Println("✓ Password manager initialized successfully!")
-		fmt.Printf("Vault created at: %s\n", store.GetVaultPath())
+		ui.Success("Password manager initialized successfully!")
+		ui.Info("Vault created at: %s", store.GetVaultPath())
 		fmt.Println()
-		fmt.Println("You can now add credentials with: passmanager add")
+		ui.Subtle("You can now add credentials with: passmanager add")
 
 		return nil
 	},
