@@ -59,7 +59,7 @@ Downloads the latest release for your OS/arch, verifies the SHA-256 checksum, an
 curl -fsSL https://raw.githubusercontent.com/shoelfikar/password-manager/main/scripts/passmanager.sh | sudo bash
 
 # Pin a specific version:
-curl -fsSL https://raw.githubusercontent.com/shoelfikar/password-manager/main/scripts/passmanager.sh | sudo VERSION=v1.0.2 bash
+curl -fsSL https://raw.githubusercontent.com/shoelfikar/password-manager/main/scripts/passmanager.sh | sudo VERSION=1.0.0 bash
 
 # Install without sudo (user-local bin on your PATH):
 curl -fsSL https://raw.githubusercontent.com/shoelfikar/password-manager/main/scripts/passmanager.sh | BIN_DIR="$HOME/.local/bin" bash
